@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Nuvens - Meteorologia e Climatologia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FF);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #1a5276;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #2874a6;
+            font-size: 1.2rem;
+        }
+        
+        .simulator-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .controls {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .cloud-display {
+            flex: 2;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .cloud-info {
+            margin-top: 20px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .cloud-image {
+            max-width: 100%;
+            height: 300px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            color: #7f8c8d;
+            font-style: italic;
+            overflow: hidden;
+        }
+        
+        .cloud-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        select, button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #bdc3c7;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .cloud-characteristics {
+            margin-top: 20px;
+        }
+        
+        .characteristic {
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: #e8f4fc;
+            border-radius: 5px;
+        }
+        
+        .characteristic strong {
+            color: #1a5276;
+        }
+        
+        .altitude-indicator {
+            height: 300px;
+            width: 100px;
+            background: linear-gradient(to top, #87CEEB, #E0F7FF);
+            border-radius: 10px;
+            position: relative;
+            margin: 20px auto;
+            border: 1px solid #bdc3c7;
+        }
+        
+        .altitude-marker {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #2c3e50;
+        }
+        
+        .cloud-position {
+            position: absolute;
+            width: 80px;
+            height: 30px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 15px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .simulator-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Simulador de Nuvens</h1>
+            <p class="subtitle">Baseado no livro "Meteorologia e Climatologia" de Mário Adelmo Varejão-Silva</p>
+        </header>
+        
+        <div class="simulator-container">
+            <div class="controls">
+                <h2>Selecionar Tipo de Nuvem</h2>
+                
+                <div class="form-group">
+                    <label for="cloud-genus">Gênero:</label>
+                    <select id="cloud-genus">
+                        <option value="">Selecione um gênero</option>
+                        <option value="cirrus">Cirrus (Ci)</option>
+                        <option value="cirrocumulus">Cirrocumulus (Cc)</option>
+                        <option value="cirrostratus">Cirrostratus (Cs)</option>
+                        <option value="altocumulus">Altocumulus (Ac)</option>
+                        <option value="altostratus">Altostratus (As)</option>
+                        <option value="nimbostratus">Nimbostratus (Ns)</option>
+                        <option value="stratocumulus">Stratocumulus (Sc)</option>
+                        <option value="stratus">Stratus (St)</option>
+                        <option value="cumulus">Cumulus (Cu)</option>
+                        <option value="cumulonimbus">Cumulonimbus (Cb)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cloud-species">Espécie:</label>
+                    <select id="cloud-species">
+                        <option value="">Selecione primeiro o gênero</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cloud-variety">Variedade:</label>
+                    <select id="cloud-variety">
+                        <option value="">Selecione primeiro o gênero</option>
+                    </select>
+                </div>
+                
+                <button id="display-cloud">Visualizar Nuvem</button>
+                
+                <div class="cloud-characteristics" id="cloud-chars">
+                    <p>Selecione uma nuvem para ver suas características</p>
+                </div>
+            </div>
+            
+            <div class="cloud-display">
+                <h2>Visualização da Nuvem</h2>
+                
+                <div class="cloud-image" id="cloud-img">
+                    <p>Selecione uma nuvem para visualizar</p>
+                </div>
+                
+                <div class="cloud-info">
+                    <h3 id="cloud-name">Nome da Nuvem</h3>
+                    <p id="cloud-description">Descrição da nuvem aparecerá aqui.</p>
+                    <p id="cloud-altitude"><strong>Altitude:</strong> -</p>
+                    <p id="cloud-composition"><strong>Composição:</strong> -</p>
+                    <p id="cloud-weather"><strong>Associado a:</strong> -</p>
+                </div>
+                
+                <div class="altitude-indicator">
+                    <div class="altitude-marker" style="top: 10px;">12.000m</div>
+                    <div class="altitude-marker" style="top: 40%;">6.000m</div>
+                    <div class="altitude-marker" style="top: 80%;">2.000m</div>
+                    <div class="cloud-position" id="cloud-pos" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Desenvolvido com base no conteúdo do livro "Meteorologia e Climatologia" - Mário Adelmo Varejão-Silva, Versão Digital 2, Recife, 2006</p>
+        </footer>
+    </div>
+
+    <script>
+        // Dados das nuvens baseados na classificação internacional - CORRIGIDO
+        const cloudData = {
+            cirrus: {
+                name: "Cirrus (Ci)",
+                symbol: "Ci",
+                description: "Nuvens isoladas, de aspecto delicado, fibroso ou sedoso, cor branca, sem sombras próprias.",
+                altitude: "Acima de 6.000m",
+                composition: "Cristais de gelo",
+                weather: "Bom tempo, mas podem indicar mudança",
+                species: {
+                    fibratus: { name: "Fibratus", description: "Filamentos quase retos ou irregularmente recurvados." }
+                },
+                varieties: {
+                    intortus: "Filamentos irregularmente entrelaçados.",
+                    uncinus: "Extremidade terminando por um gancho, ou pequeno penecho.",
+                    spissatus: "Brilho sedoso mas não necessariamente com aspecto fibroso.",
+                    floccus: "Elemento em forma de pequeno tufo ou floco.",
+                    castellanus: "Aspecto da muralha de um castelo."
+                },
+                position: "top: 10px;"
+            },
+            cirrocumulus: {
+                name: "Cirrocumulus (Cc)",
+                symbol: "Cc",
+                description: "Camada delgada de nuvens brancas, sem sombras, compostas de elementos muito pequenos.",
+                altitude: "Acima de 6.000m",
+                composition: "Cristais de gelo",
+                weather: "Geralmente bom tempo",
+                species: {
+                    stratiformis: { name: "Stratiformis", description: "Camadas horizontais de grande extensão." }
+                },
+                varieties: {
+                    undulatus: "Elementos dispostos em ondas.",
+                    lenticularis: "Em forma de lente ou amêndoa.",
+                    floccus: "Elemento em forma de pequeno tufo ou floco.",
+                    castellanus: "Aspecto da muralha de um castelo."
+                },
+                position: "top: 30px;"
+            },
+            cirrostratus: {
+                name: "Cirrostratus (Cs)",
+                symbol: "Cs",
+                description: "Véu transparente, esbranquiçado e de aspecto fibroso ou liso, cobrindo total ou parcialmente o céu.",
+                altitude: "Acima de 6.000m",
+                composition: "Cristais de gelo",
+                weather: "Pode anteceder precipitação",
+                species: {
+                    fibratus: { name: "Fibratus", description: "Com aspecto fibroso." }
+                },
+                varieties: {
+                    duplicatus: "Camadas superpostas em diferentes níveis.",
+                    nebulosus: "Semelhante a um véu sem nenhum detalhe distinto."
+                },
+                position: "top: 50px;"
+            },
+            altocumulus: {
+                name: "Altocumulus (Ac)",
+                symbol: "Ac",
+                description: "Camada de nuvens brancas ou acinzentadas, com sombras próprias, compostas de lâminas, rolos ou massas arredondadas.",
+                altitude: "2.000 - 6.000m",
+                composition: "Gotículas de água e cristais de gelo",
+                weather: "Pode indicar instabilidade",
+                species: {
+                    stratiformis: { name: "Stratiformis", description: "Camadas horizontais de grande extensão." },
+                    lenticularis: { name: "Lenticularis", description: "Com forma de lente ou amêndoa." },
+                    castellanus: { name: "Castellanus", description: "Com projeções semelhantes a ameias." },
+                    floccus: { name: "Floccus", description: "Com pequenos tufos arredondados." }
+                },
+                varieties: {
+                    translucidus: "Transparente o suficiente para revelar a posição do sol.",
+                    perlucidus: "Com espaços entre os elementos.",
+                    opacus: "Espesso o suficiente para esconder o sol.",
+                    duplicatus: "Camadas superpostas em diferentes níveis.",
+                    undulatus: "Elementos dispostos em ondas.",
+                    radiatus: "Bandas paralelas que parecem convergir para um ponto do horizonte.",
+                    lacunosus: "Com buracos bem definidos."
+                },
+                position: "top: 40%;"
+            },
+            altostratus: {
+                name: "Altostratus (As)",
+                symbol: "As",
+                description: "Camada acinzentada ou azulada, de aspecto estriado, fibroso ou uniforme, cobrindo total ou parcialmente o céu.",
+                altitude: "2.000 - 6.000m",
+                composition: "Gotículas de água e cristais de gelo",
+                weather: "Frequentemente precede chuva",
+                species: {},
+                varieties: {
+                    translucidus: "Transparente o suficiente para revelar a posição do sol.",
+                    opacus: "Espesso o suficiente para esconder o sol.",
+                    duplicatus: "Camadas superpostas em diferentes níveis.",
+                    undulatus: "Elementos dispostos em ondas.",
+                    radiatus: "Bandas paralelas que parecem convergir para um ponto do horizonte."
+                },
+                position: "top: 45%;"
+            },
+            nimbostratus: {
+                name: "Nimbostratus (Ns)",
+                symbol: "Ns",
+                description: "Camada cinzenta, frequentemente escura, com aspecto embaciado devido à precipitação.",
+                altitude: "0 - 3.000m",
+                composition: "Gotículas de água, cristais de gelo e precipitação",
+                weather: "Chuva contínua",
+                species: {},
+                varieties: {},
+                position: "top: 70%;"
+            },
+            stratocumulus: {
+                name: "Stratocumulus (Sc)",
+                symbol: "Sc",
+                description: "Camada de nuvens cinzentas ou esbranquiçadas, com sombras próprias, compostas de lâminas, rolos ou massas arredondadas.",
+                altitude: "0 - 2.000m",
+                composition: "Gotículas de água",
+                weather: "Geralmente tempo estável",
+                species: {
+                    stratiformis: { name: "Stratiformis", description: "Camadas horizontais de grande extensão." },
+                    lenticularis: { name: "Lenticularis", description: "Com forma de lente ou amêndoa." },
+                    castellanus: { name: "Castellanus", description: "Com projeções semelhantes a ameias." }
+                },
+                varieties: {
+                    translucidus: "Transparente o suficiente para revelar a posição do sol.",
+                    perlucidus: "Com espaços entre os elementos.",
+                    opacus: "Espesso o suficiente para esconder o sol.",
+                    duplicatus: "Camadas superpostas em diferentes níveis.",
+                    undulatus: "Elementos dispostos em ondas.",
+                    radiatus: "Bandas paralelas que parecem convergir para um ponto do horizonte.",
+                    lacunosus: "Com buracos bem definidos."
+                },
+                position: "top: 75%;"
+            },
+            stratus: {
+                name: "Stratus (St)",
+                symbol: "St",
+                description: "Camada de nuvens geralmente cinzenta, com base uniforme, que pode produzir chuvisco.",
+                altitude: "0 - 500m",
+                composition: "Gotículas de água",
+                weather: "Névoa ou chuvisco",
+                species: {
+                    nebulosus: { name: "Nebulosus", description: "Com aspecto de véu, sem detalhes visíveis." },
+                    fractus: { name: "Fractus", description: "Fragmentos irregulares." }
+                },
+                varieties: {
+                    opacus: "Espesso o suficiente para esconder o sol.",
+                    translucidus: "Transparente o suficiente para revelar a posição do sol.",
+                    undulatus: "Elementos dispostos em ondas."
+                },
+                position: "top: 85%;"
+            },
+            cumulus: {
+                name: "Cumulus (Cu)",
+                symbol: "Cu",
+                description: "Nuvens isoladas, geralmente densas e com contornos bem definidos, desenvolvendo-se verticalmente.",
+                altitude: "500 - 2.000m",
+                composition: "Gotículas de água",
+                weather: "Bom tempo a tempestades",
+                species: {
+                    humilis: { name: "Humilis", description: "Pouco desenvolvidas verticalmente." },
+                    mediocris: { name: "Mediocris", description: "Desenvolvimento vertical moderado." },
+                    congestus: { name: "Congestus", description: "Fortemente desenvolvidas verticalmente." },
+                    fractus: { name: "Fractus", description: "Fragmentos irregulares." }
+                },
+                varieties: {
+                    radiatus: "Bandas paralelas que parecem convergir para um ponto do horizonte.",
+                    velum: "Véu de grande extensão horizontal.",
+                    pannus: "Fragmentada ou esfarrapada.",
+                    virga: "Rastros verticais ou inclinados de precipitação que parte da nuvem mas não chega ao solo."
+                },
+                position: "top: 80%;"
+            },
+            cumulonimbus: {
+                name: "Cumulonimbus (Cb)",
+                symbol: "Cb",
+                description: "Nuvens densas e potentes, com grande desenvolvimento vertical, associadas a tempestades.",
+                altitude: "500 - 12.000m",
+                composition: "Gotículas de água, cristais de gelo e precipitação",
+                weather: "Tempestades, trovoadas, granizo",
+                species: {
+                    calvus: { name: "Calvus", description: "Parte superior começando a perder contornos." },
+                    capillatus: { name: "Capillatus", description: "Parte superior com aspecto fibroso." }
+                },
+                varieties: {},
+                position: "top: 60%; height: 100px;"
+            }
+        };
+
+        // Mapeamento de imagens - ATUALIZE ESTES CAMINHOS COM AS SUAS IMAGENS
+        const cloudImages = {
+            cirrus: "imagens/cirrus.jpg",
+            cirrocumulus: "imagens/cirrocumulus.jpg", 
+            cirrostratus: "imagens/cirrostratus.jpg",
+            altocumulus: "imagens/altocumulus.jpg",
+            altostratus: "imagens/altostratus.jpg",
+            nimbostratus: "imagens/nimbostratus.jpg",
+            stratocumulus: "imagens/stratocumulus.jpg",
+            stratus: "imagens/stratus.jpg",
+            cumulus: "imagens/cumulus.jpg",
+            cumulonimbus: "imagens/cumulonimbus.jpg"
+        };
+
+        // Elementos DOM
+        const cloudGenusSelect = document.getElementById('cloud-genus');
+        const cloudSpeciesSelect = document.getElementById('cloud-species');
+        const cloudVarietySelect = document.getElementById('cloud-variety');
+        const displayButton = document.getElementById('display-cloud');
+        const cloudNameElement = document.getElementById('cloud-name');
+        const cloudDescriptionElement = document.getElementById('cloud-description');
+        const cloudAltitudeElement = document.getElementById('cloud-altitude');
+        const cloudCompositionElement = document.getElementById('cloud-composition');
+        const cloudWeatherElement = document.getElementById('cloud-weather');
+        const cloudImageElement = document.getElementById('cloud-img');
+        const cloudCharsElement = document.getElementById('cloud-chars');
+        const cloudPositionElement = document.getElementById('cloud-pos');
+
+        // Atualizar espécies quando o gênero for selecionado
+        cloudGenusSelect.addEventListener('change', function() {
+            const selectedGenus = this.value;
+            
+            // Limpar e atualizar espécies
+            cloudSpeciesSelect.innerHTML = '<option value="">Selecione uma espécie</option>';
+            
+            if (selectedGenus && cloudData[selectedGenus].species) {
+                const species = cloudData[selectedGenus].species;
+                for (const key in species) {
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = species[key].name;
+                    cloudSpeciesSelect.appendChild(option);
+                }
+            }
+            
+            // Limpar e atualizar variedades
+            cloudVarietySelect.innerHTML = '<option value="">Selecione uma variedade</option>';
+            
+            if (selectedGenus && cloudData[selectedGenus].varieties) {
+                const varieties = cloudData[selectedGenus].varieties;
+                for (const key in varieties) {
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+                    cloudVarietySelect.appendChild(option);
+                }
+            }
+            
+            // Atualizar características
+            updateCloudCharacteristics(selectedGenus);
+        });
+
+        // Atualizar características quando espécie for selecionada
+        cloudSpeciesSelect.addEventListener('change', function() {
+            const selectedGenus = cloudGenusSelect.value;
+            const selectedSpecies = this.value;
+            
+            if (selectedGenus && selectedSpecies) {
+                updateCloudCharacteristics(selectedGenus, selectedSpecies);
+            }
+        });
+
+        // Atualizar características quando variedade for selecionada
+        cloudVarietySelect.addEventListener('change', function() {
+            const selectedGenus = cloudGenusSelect.value;
+            const selectedSpecies = cloudSpeciesSelect.value;
+            const selectedVariety = this.value;
+            
+            if (selectedGenus) {
+                updateCloudCharacteristics(selectedGenus, selectedSpecies, selectedVariety);
+            }
+        });
+
+        // Função para atualizar as características da nuvem
+        function updateCloudCharacteristics(genus, species = '', variety = '') {
+            let html = '';
+            
+            if (genus) {
+                const cloud = cloudData[genus];
+                html += `<div class="characteristic"><strong>Gênero:</strong> ${cloud.name}</div>`;
+                html += `<div class="characteristic"><strong>Símbolo:</strong> ${cloud.symbol}</div>`;
+                html += `<div class="characteristic"><strong>Altitude típica:</strong> ${cloud.altitude}</div>`;
+                html += `<div class="characteristic"><strong>Composição:</strong> ${cloud.composition}</div>`;
+                
+                // Verificar se a espécie existe antes de acessar
+                if (species && cloud.species && cloud.species[species]) {
+                    html += `<div class="characteristic"><strong>Espécie:</strong> ${cloud.species[species].name}</div>`;
+                    html += `<div class="characteristic"><strong>Descrição da espécie:</strong> ${cloud.species[species].description}</div>`;
+                }
+                
+                // Verificar se a variedade existe antes de acessar
+                if (variety && cloud.varieties && cloud.varieties[variety]) {
+                    html += `<div class="characteristic"><strong>Variedade:</strong> ${variety.charAt(0).toUpperCase() + variety.slice(1)}</div>`;
+                    html += `<div class="characteristic"><strong>Descrição da variedade:</strong> ${cloud.varieties[variety]}</div>`;
+                }
+            } else {
+                html = '<p>Selecione uma nuvem para ver suas características</p>';
+            }
+            
+            cloudCharsElement.innerHTML = html;
+        }
+
+        // Exibir nuvem selecionada
+        displayButton.addEventListener('click', function() {
+            const selectedGenus = cloudGenusSelect.value;
+            const selectedSpecies = cloudSpeciesSelect.value;
+            const selectedVariety = cloudVarietySelect.value;
+            
+            if (!selectedGenus) {
+                alert('Por favor, selecione um gênero de nuvem.');
+                return;
+            }
+            
+            const cloud = cloudData[selectedGenus];
+            
+            // Atualizar informações da nuvem
+            let fullName = cloud.name;
+            let description = cloud.description;
+            
+            // Verificar se a espécie existe
+            if (selectedSpecies && cloud.species && cloud.species[selectedSpecies]) {
+                fullName += ` ${cloud.species[selectedSpecies].name}`;
+                description += ` ${cloud.species[selectedSpecies].description}`;
+            }
+            
+            // Verificar se a variedade existe
+            if (selectedVariety && cloud.varieties && cloud.varieties[selectedVariety]) {
+                fullName += ` ${selectedVariety.charAt(0).toUpperCase() + selectedVariety.slice(1)}`;
+                description += ` ${cloud.varieties[selectedVariety]}`;
+            }
+            
+            cloudNameElement.textContent = fullName;
+            cloudDescriptionElement.textContent = description;
+            cloudAltitudeElement.innerHTML = `<strong>Altitude:</strong> ${cloud.altitude}`;
+            cloudCompositionElement.innerHTML = `<strong>Composição:</strong> ${cloud.composition}`;
+            cloudWeatherElement.innerHTML = `<strong>Associado a:</strong> ${cloud.weather}`;
+            
+            // Atualizar imagem
+            cloudImageElement.innerHTML = '';
+            
+            // Verificar se a imagem existe antes de tentar carregar
+            if (cloudImages[selectedGenus]) {
+                const img = document.createElement('img');
+                img.src = cloudImages[selectedGenus];
+                img.alt = fullName;
+                img.onerror = function() {
+                    // Se a imagem não carregar, mostrar placeholder informativo
+                    cloudImageElement.innerHTML = `<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+                        <p>[IMAGEM: ${fullName}]</p>
+                        <small>Imagem não encontrada em: ${cloudImages[selectedGenus]}</small>
+                    </div>`;
+                };
+                cloudImageElement.appendChild(img);
+            } else {
+                cloudImageElement.innerHTML = `<p>[IMAGEM: ${fullName}]<br><small>Nenhuma imagem definida para esta nuvem</small></p>`;
+            }
+            
+            // Atualizar posição no indicador de altitude
+            cloudPositionElement.textContent = cloud.symbol;
+            cloudPositionElement.style = cloud.position;
+            cloudPositionElement.style.display = 'flex';
+        });
+
+        // Inicializar
+        updateCloudCharacteristics('');
+    </script>
+</body>
+</html>
